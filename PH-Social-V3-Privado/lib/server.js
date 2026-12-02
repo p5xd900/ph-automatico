@@ -13,4 +13,4 @@ function error(res,e){return res.status(Number.isInteger(e.status)?e.status:500)
 function encrypt(value,id){const iv=randomBytes(12),c=createCipheriv('aes-256-gcm',cfg().enc,iv);c.setAAD(Buffer.from(id));const out=Buffer.concat([c.update(value,'utf8'),c.final()]);return [iv,c.getAuthTag(),out].map(x=>x.toString('base64')).join('.')}
 function decrypt(value,id){const [iv,tag,data]=value.split('.').map(x=>Buffer.from(x,'base64'));const d=createDecipheriv('aes-256-gcm',cfg().enc,iv);d.setAAD(Buffer.from(id));d.setAuthTag(tag);return Buffer.concat([d.update(data),d.final()]).toString('utf8')}
 async function getKey(id){const r=(await sb(row('ph_integrations',id)+'&select=zernio_cipher',{admin:true}))[0];if(!r?.zernio_cipher)fail(400,'Cadastre sua chave Zernio nas integrações.');return decrypt(r.zernio_cipher,id)}
-module.exports={cfg,sb,query,row,member,auth,start,error,fail,setSession,cookie,encrypt,getKey,validId,uuid};
+module.exports={cfg,sb,query,row,member,auth,start,error,fail,setSession,cookie,encrypt,decrypt,getKey,validId,uuid};
